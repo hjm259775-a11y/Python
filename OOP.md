@@ -245,7 +245,455 @@ duixiang.shuchu() # mingzi:liucheng,mima:123
 
 >   `__init__()` **就相当于给新创建的对象提供了一个自动初始化的机会。**
 
-。
+
+
+
+
+## 魔术方法
+
+**格式：以双下划线开头，以双下划线结尾的**
+
+构造函数本身其实就是一种魔术方法
+
+![image-20261128173309264](https://raw.githubusercontent.com/hjm259775-a11y/image-hosting/main/test/20261128181243059.png)
+
+这些都是魔术方法
+
+
+
+
+
+
+
+### `__str__`
+
+**将对象以自定义字符串的形式进行输出**
+
+
+
+```py
+class xuesheng:
+
+    name = None
+    age = None
+    fenshu = None
+
+    def __init__(self,name,age,fenshu):
+        self.name = name
+        self.age = age
+        self.fenshu = fenshu
+
+    def __str__(self):
+        return f"mingzi:{self.name},nianling:{self.age},fenshu:{self.fenshu}"
+
+
+wo = xuesheng("liucheng","21","100")
+print(wo) # mingzi:liucheng,nianling:21,fenshu:100
+# 可以看到，这里原本要输出这个对象的地址的，但是在写了__str__之后却改成了返回的格式
+```
+
+
+
+
+
+### `__lt__`
+
+**对对象之间的比较规则进行自定义**
+
+**可以用`> `或者`<`**（最好用`<`）
+
+
+
+```py
+class xuesheng:
+
+    name = None
+    age = None
+    fenshu = None
+
+    def __init__(self,name,age,fenshu):
+        self.name = name
+        self.age = age
+        self.fenshu = fenshu
+
+    def __lt__(self,other):
+        return len(self.name) < len(other.name) # 比的是名字的长度
+
+s1 = xuesheng("huangyueying","18","100")
+s2 = xuesheng("liucheng","21","98")
+
+print(s1 < s2) # False huangyueying名字比liucheng长
+```
+
+
+
+
+
+### `__le__`
+
+**对对象之间的比较规则进行自定义**
+
+**可以用`>= `或者`<=`**（最好用`<=`）
+
+
+
+```py
+class xuesheng:
+
+    name = None
+    age = None
+    fenshu = None
+
+    def __init__(self,name,age,fenshu):
+        self.name = name
+        self.age = age
+        self.fenshu = fenshu
+
+    def __le__(self,other):
+        return len(self.name) <= len(other.name) # 比的是名字的长度
+
+s1 = xuesheng("huangyueying","18","100")
+s2 = xuesheng("liucheng","21","98")
+
+print(s1 <= s2) # True huangyueying名字确实比liucheng长
+```
+
+
+
+
+
+### `__eq__`
+
+**设置对象之间是否相同的同意规则**
+
+**可以用`==`**
+
+
+
+```py
+class xuesheng:
+
+    name = None
+    age = None
+    fenshu = None
+
+    def __init__(self,name,age,fenshu):
+        self.name = name
+        self.age = age
+        self.fenshu = fenshu
+
+    def __eq__(self,other):
+        return self.name == other.name and self.age == other.age and self.fenshu == other.fenshu # 设定比较相等的条件
+
+s1 = xuesheng("huangyueying","18","100")
+s2 = xuesheng("huangyueying","18","100")
+
+print(s1 == s2) # True 这个比较的是值
+print(s1 is s2) # False 这个比较的是地址
+```
+
+
+
+
+
+
+
+### `__name__`
+
+**获取当前函数定义时的名字**
+
+
+
+```py
+class xuesheng:
+
+    name = None
+    age = None
+    fenshu = None
+
+    def __init__(self,name,age,fenshu):
+        self.name = name
+        self.age = age
+        self.fenshu = fenshu
+
+    def mingzi(self):
+        print(self.mingzi.__name__)
+
+s1 = xuesheng("huangyueying","18","100")
+
+print(s1.mingzi.__name__) # mingzi
+```
+
+
+
+
+
+
+
+## 封装
+
+
+
+### 私有化属性
+
+**私有化属性不能被外界访问**
+
+**格式：**__shuxing
+
+可以提供公共的接口设置和获取私有化属性的值
+
+```py
+class book():
+    name = None
+    __bianhao = None
+
+    def xiugai(self,hao): # 用于修改私有化属性的函数，类的内部可以调用私有化属性
+        self.__bianhao = hao 
+
+    def shuchu(self): # 用于输出私有化属性的函数
+        return self.__bianhao
+
+
+book1 = book()
+print(book1.name)
+print(book1.__bianhao) # 这里会报错，因为不能直接访问私有属性 
+
+book.__bianhao = "lele" # 这里又是为什么呢，这里是直接定义了一个新的属性叫__bianhao，和类里面那个没关系
+print(book.__bianhao) # 修改这个新定义的属性
+
+book1.xiugai("1919")  # 修改为1919
+print(book1.shuchu()) # 打出
+```
+
+
+
+
+
+## 继承
+
+**子类继承父类后，获取父类中定义的属性和方法**
+
+**格式：**
+
+```py
+class 子类(父类):
+```
+
+>   **注意：父类中的私有化属性和函数不能被继承**
+
+
+
+### 继承
+
+
+
+```py
+class tuxing():
+    def area(self):
+        print("area")
+
+class yuanxing(tuxing):
+    def area(self): 
+        super().area() # 想调用父类的函数需要用super，注意这里调用了tuxing的构造函数
+class juxing(tuxing):
+    pass
+
+duixiang = yuanxing()
+duixiang.area() # area
+```
+
+*   如果子类函数和父类相同就会自动选用子类的函数
+
+*   可以通过`super()`获取父类的属性和方法
+
+
+
+
+
+### 多重继承
+
+
+
+```py
+class A:
+    def area(self):
+        print("areaA")
+class B:
+    def area(self):
+        print("areaB")
+class C(A,B):
+    pass
+
+c = C()
+c.area() # areaA
+# 很明显是哪个在前面就调用哪个的
+```
+
+*   多继承关系中，调用父类的函数时，与继承的书写先后顺序有关
+
+
+
+
+
+## 多态
+
+Python是一个弱数据类型语言
+
+语法规范中天然继承多态。不需要做任何操作
+
+```py
+class dongwu:
+    def jiao(self):
+        print("叫叫叫")
+class gou(dongwu):
+    def jiao(self):
+        print("大狗大狗叫叫叫")
+class mao(dongwu):
+    def jiao(self):
+        print("哈基米哈气了")
+
+def jiaochulai(dongwu): # 写个函数让所有的对象都可以调用
+    dongwu.jiao()
+
+cat = mao()
+dog = gou()
+jiaochulai(cat) # 哈基米哈气了
+jiaochulai(dog) # 大狗大狗叫叫叫
+```
+
+
+
+
+
+
+
+## 异常
+
+**编译无误，运行时出现的错误，并影响整个程序的正常执行**
+
+**格式：**
+
+```py
+try:
+	可能发生异常的代码
+except:
+	对于异常的处理
+[else:]
+	[没有发生异常时执行的代码]
+[finally:]
+	[无论有没有异常都会执行的代码]
+```
+
+
+
+**异常处理的方式：**（当try中发生多个异常时，输出异常对象内容为程序的执行先后顺序）
+
+*   直接打印异常对象
+*   自定义处理方式（输出或写入日志文件）
+*   抛出自定义的异常信息，但是依旧报错
+
+```py
+print("程序执行前")
+try:
+    print(1/0)
+except ZeroDivisionError as e: # 可以直接抓取父异常（一般在不知道异常对象名字的情况下，会抓取Exception）
+    print(e) # 直接打印异常对象
+    print("程序有异常") # 自定义处理方式
+    raise ZeroDivisionError("错了") # 抛出自定义的异常信息
+print("程序执行后")
+```
+
+
+
+
+
+### 自定义异常
+
+**核心就是继承 Exception**
+
+
+
+```py
+username_database = "liucheng"
+password_database = "123"
+
+def login(username, password):
+    if username != username_database:
+        raise ZeroDivisionError("用户名不存在")
+    elif password != password_database:
+        raise ZeroDivisionError("密码错误")
+    else:
+        print("ok")
+
+
+# 编写main函数测试登录功能
+if __name__ == "__main__":
+    while True:
+        username, password = input("请输入用户名和密码:").split()
+        try:
+            login(username, password)
+        except ZeroDivisionError as e:
+            print(e.msg)
+        else:
+            break
+```
+
+`if __name__ == "__main__":`这是 Python 的一个特殊判断。
+
+-   如果当前 `.py` 文件是直接运行的，`__name__` 的值就是 `"__main__"`。
+-   如果当前文件是被其他 Python 文件导入的，`__name__` 就是模块名。
+
+所以这句话的意思是：**只有直接运行当前文件时，才执行下面的登录测试代码。**
+
+
+
+
+
+## 深浅拷贝
+
+在Python中，对象赋值时默认使用的是浅拷贝
+
+浅拷贝会创建一个新对象，但是这个新对象中的一些元素仍然是原对象中元素的引用。因此，当原对象中引用的对象发生变化时，新对象中相应的元素也会发生变化。
+
+深拷贝则是完全复制了一份原对象的副本，包括所有的嵌套对象，而不是仅仅复制了它们的引用。
+
+
+
+**格式：**
+
+| 方式              | 说明   |
+| ----------------- | ------ |
+| `copy.copy()`     | 浅拷贝 |
+| `copy.deepcopy()` | 深拷贝 |
+
+
+
+
+
+### **浅拷贝**
+
+```py
+list1 = [1,2,3,4,5,6]
+
+print(list1)
+
+# 切片
+print(list1[:])
+
+# 内置函数copy()
+print(list1.copy())
+
+# 使用copy模块的copy方法
+print(copy.copy(list1))
+```
+
+
+
+
+
+
+
+### 深拷贝
 
 
 
@@ -257,4 +705,17 @@ duixiang.shuchu() # mingzi:liucheng,mima:123
 
 
 
-​      
+
+
+
+
+
+
+
+
+
+
+
+
+
+
