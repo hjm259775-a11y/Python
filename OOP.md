@@ -691,9 +691,162 @@ print(copy.copy(list1))
 
 
 
+```py
+import copy
+
+list1 = [1,[1,2],3]
+list2 = copy.copy(list1)
+
+# 浅拷贝会复制第一层元素的引用，所以如果里面对象一样，则内存地址一致
+print(id(list1[0])) # 140723479046584
+print(id(list2[0])) # 140723479046584
+
+list1[0] = 4
+print(list1) # [4, [1, 2], 3]
+print(list2) # [1, [1, 2], 3]
+
+list1[1][0] = 5
+print(list1) # [4, [5, 2], 3]
+print(list2) # [1, [5, 2], 3]
+
+# 浅拷贝会复制第一层元素的引用，所以如果里面对象一样，则内存地址一致，一个4一个1，肯定不一样
+print(id(list1[0])) # 140723479046680
+print(id(list2[0])) # 140723479046584
+```
+
+>   **只复制第一层，但内层共享地址**
+>
+>   **浅拷贝会复制第一层元素的引用，而不是重新创建第一层元素。**
+>
+>   **如：**[1,2,3,[1,2],4]则只会复制第一层，但是里面的[1,2]显示的是原本内存的地址值
+
 
 
 ### 深拷贝
+
+
+
+```py
+import copy
+
+list1 = [1,[1,2],3]
+list2 = copy.deepcopy(list1)
+
+print(id(list1[0])) # 140723479046584
+print(id(list2[0])) # 140723479046584
+
+list1[0] = 4
+print(list1) # [4, [1, 2], 3]
+print(list2) # [1, [1, 2], 3]
+
+list1[1][0] = 5
+print(list1) # [4, [5, 2], 3]
+print(list2) # [1, [1, 2], 3]
+
+print(id(list1[0])) # 140723479046680
+print(id(list2[0])) # 140723479046584
+```
+
+>   **通过递归的方式，完全copy原对象，和原对象完全独立**
+
+
+
+## 闭包
+
+**内部函数调用了外部函数的成员，把这种现象叫做闭包**
+
+
+
+```py
+def outer():
+    print("这是一个外部函数")
+    username = "zhangsan"  # 局部变量
+    def inner():
+        print("这是一个内部函数")
+        print("username:", username)
+    return inner
+
+res = outer() # 这是一个外部函数
+print(res) # <function outer.<locals>.inner at 0x0000021A7FC1D6C0>
+print(res())
+# 这是一个内部函数
+# username: zhangsan
+```
+
+>   *   内部函数使用了外部函数的成员变量
+>
+>   *   外部函数调用完毕时，会弹栈，内部函数会牵制外部函数弹栈
+>
+>   *   外部函数的局部变量会强制保存，类似于成员变量
+>
+>   *   资源浪费
+
+
+
+
+
+## 生成器
+
+### **列表生成器**
+
+**格式：**
+
+```py
+(x操作 for x in 列表 if 条件)
+```
+
+
+
+```py
+list1 = (x for x in range(3))
+print(list1) # <generator object <genexpr> at 0x000001ECC76ADC00>
+
+print(next(list1)) # 0
+print(next(list1)) # 1
+print(next(list1)) # 2
+print(next(list1)) # StopIteration 一共就三个，多写会报错
+
+# 上下两种方法都可以遍历
+
+try:
+    while True:
+        print(next(list1))
+except StopIteration:
+        print("结束")
+```
+
+-   列表生成器会返回一个 generator 对象
+-   原理是一个算法，快速生成一个列表
+
+*   **生成器生成的不是一个列表，而是一个 generator（生成器对象）**
+
+
+
+| 对比                   | 列表       | 生成器         |
+| ---------------------- | ---------- | -------------- |
+| 数据存储               | 保存元素   | 按需生成元素   |
+| 获取元素               | 索引、遍历 | `next()`       |
+| 是否能重复遍历         | 可以       | 不可以直接重复 |
+| 是否支持索引           | 支持       | 不支持         |
+| 是否一次性生成所有数据 | 是         | 否             |
+
+
+
+### yield 关键字
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
