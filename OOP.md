@@ -834,9 +834,46 @@ except StopIteration:
 
 ### yield 关键字
 
+**可以控制函数的运行过程：**
+
+*   当函数使用`yield`关键字后，函数不会执行，函数的控制不是自己，而是`generator`对象
+
+*   在函数中使用`yeild`关键字，函数直接返回一个生成器对象，不输出任何内容。
+*   `yield`关键字具备返回功能，等价于为函数打断点标记
+*   使用`next()`可以控制函数的输出行。
+
+*   `yield`键字可以返回返回值
 
 
 
+```py
+def test1():
+    print("heyiwei")
+    return "A"
+res = test1()
+print(res)
+# heyiwei
+# A
+
+# return和yield进行对比
+
+def test2():
+    print("liucheng")
+    yield "B"
+    print("liucheng")
+
+res = test2()
+print(next(res))
+try:
+    while True:
+        print(next(res))
+except StopIteration:
+    print("jieshu")
+# liucheng
+# B
+# liucheng
+# jieshu
+```
 
 
 
