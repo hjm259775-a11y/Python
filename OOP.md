@@ -879,19 +879,166 @@ except StopIteration:
 
 
 
+| 对比项           | return               | yield                         |
+| ---------------- | -------------------- | ----------------------------- |
+| 作用             | 返回结果             | 生成一个值                    |
+| 函数执行         | 执行后立即结束       | 执行后暂停                    |
+| 是否可以继续执行 | 不可以               | 可以，通过下一次迭代继续执行  |
+| 返回结果         | 一个返回值           | 一个生成器（Generator）       |
+| 内存占用         | 通常一次性返回结果   | 可以逐个生成数据，节省内存    |
+| 使用场景         | 普通函数             | 生成器函数、惰性计算          |
+| 多次使用         | 执行到 return 就结束 | 可以使用多个 yield 依次生成值 |
 
 
 
 
 
+## 迭代器
+
+### 迭代对象
+
+**能使用for循环遍历的，肯定是可迭代对象**
+
+可以验证是否为可迭代对象
+
+```py
+from collections.abc import Iterable # 导入生成器
+
+s = "this is string"
+print(isinstance(s, Iterable))  #True
+
+a = 10
+print(isinstance(a, Iterable))  #False
+
+ls = []
+print(isinstance(ls, Iterable))  #True
+```
+
+
+
+顺便一提，isinstance是个可以判断类型是否相同的函数
+
+```py
+from collections.abc import Iterable, Iterator
+print((isinstance(100,int))) # True
+print((isinstance("100",str))) # True
+```
 
 
 
 
 
+### 迭代器
+
+**能够被全局函数next调用，并且返回下一个值得对象，就是迭代器**
+
+>   **==结论==：凡是可以作用于for循环的对象都是iterable类型；**
+>
+>   **凡是可作用于next()函数的对象都是iterator类型；**
+>
+>   **可迭代对象不一定是迭代器，迭代器都是可迭代对象**
+
+迭代器其实就是个`generator`——————生成器对象
+
+```py
+from collections.abc import Iterable, Iterator
+from operator import truediv
+from os import times_result
+
+l = [] # 列表
+d = () # 元组
+t = {} # 字典
+str = "100"
+ini = 100
+
+print(isinstance(l,Iterator))
+print(isinstance(d,Iterator))
+print(isinstance(t,Iterator))
+print(isinstance(str,Iterator))
+print(isinstance(ini,Iterator))
+
+# 很遗憾，都不是迭代器
+
+xinl = iter(str) # 可以将其转化为迭代器
+print(isinstance(xinl,Iterator)) # True
+
+while True:
+    try:
+        print(next(xinl))
+    except StopIteration:
+        break
+# 1
+# 0
+# 0
+```
+
+>   可迭代对象不一定是迭代器
+>   迭代器可以使用`next()`进行迭代对象
+>   迭代器一定是迭代对象
 
 
 
+
+
+## 装饰器
+
+**在不改变原有代码的情况下，对函数本身进行增强**（更像是一种思维）
+
+**用于对某个函数的功能进行增加**
+
+在加工时创建一个全新的函数，这个新函数里装着旧函数和加工的语句，最后返回这个新函数，将新函数赋值给旧函数的名字
+
+```py
+def hanshu():
+    print("本来就有")
+
+def jiagong(func): # func代表传函数
+    def zhongjiang():
+        func()
+        print("增加功能")
+    return zhongjiang
+
+
+hanshu = jiagong(hanshu) # 这里赋值的是zhongjiang函数的地址值
+
+hanshu()
+# 本来就有
+# 增加功能  就这么实现了
+```
+
+>   错误示范：
+>
+>   ```py
+>   def hanshu():
+>       print("本来就有")
+>   
+>   def jiagong(func):
+>           func()
+>           print("增加功能")
+>   
+>   hanshu = jiagong(hanshu) # 无返回值，压根无法赋值
+>   hanshu()
+>   ```
+
+
+
+**优化一下**
+
+```py
+def jiagong(func):
+    def zhongjiang():
+        func()
+        print("增加功能")
+    return zhongjiang
+
+@jiagong # 这是装饰器语法糖，有了它可以省去赋值hanshu = jiagong(hanshu)，不过被引用的语法糖必须在前面
+def hanshu():
+    print("本来就有")
+
+hanshu()
+
+
+```
 
 
 
