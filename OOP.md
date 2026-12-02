@@ -1149,12 +1149,9 @@ class Jiagong:
 
     def __call__(self, *args, **kwargs): # 让对象能够像函数一样，使用括号()进行调用，当你用duixiang()，这时候就会执行这个函数
         print("增加功能前")
-
         result = self.func(*args, **kwargs) # 你好张三
-
         print("增加功能后")
         return result # 执行完毕
-
 
 def hanshu(name):
     print("你好", name)
@@ -1165,7 +1162,7 @@ def hanshu(name):
 hanshu = Jiagong(hanshu)
 
 # 调用对象
-result = hanshu("张三")
+result = hanshu("张三") # 是call能让对象这么用的
 print(result)
 
 # 增加功能前
