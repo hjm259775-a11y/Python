@@ -982,6 +982,14 @@ while True:
 
 ## 装饰器
 
+
+
+### 函数装饰器
+
+
+
+#### 无参函数装饰器
+
 **在不改变原有代码的情况下，对函数本身进行增强**（更像是一种思维）
 
 **用于对某个函数的功能进行增加**
@@ -1010,11 +1018,11 @@ hanshu()
 >
 >   ```py
 >   def hanshu():
->       print("本来就有")
+>      print("本来就有")
 >   
 >   def jiagong(func):
->           func()
->           print("增加功能")
+>          func()
+>          print("增加功能")
 >   
 >   hanshu = jiagong(hanshu) # 无返回值，压根无法赋值
 >   hanshu()
@@ -1036,11 +1044,155 @@ def hanshu():
     print("本来就有")
 
 hanshu()
+```
 
+
+
+#### 有参函数装饰器
+
+要是需要添加的功能需要用到参数怎么办
+
+```py
+def yuan(name,age):
+    print(name)
+    print(age)
+
+
+def chuancan(user,time): # 相当于添了这一层
+    def jiagong(func):
+        def xin(*args,**kwargs):
+            print(f"shenfen:{user},shijian:{time}") # 这是新功能，需要写入参数
+            func(*args,**kwargs)
+        return xin
+    return jiagong
+
+hanshu = chuancan("guanli","10:00")(yuan) # 让原函数等于这一大坨，这就算是加了个新的需要参数的功能
+hanshu("liucheng",21)
+# shenfen:guanli,shijian:10:00
+# liucheng
+# 21
 
 ```
 
 
+
+**优化一下，用语法糖：**
+
+```py
+import time
+
+def chuancan(user,time):
+    def jiagong(func):
+        def xin(*args,**kwargs): # 这里写的是yuan函数的参数，压根不用管传的什么，你只管传递就行了
+            print(f"shenfen:{user},shijian:{time}")
+            func(*args,**kwargs) # 只管传到这儿
+        return xin
+    return jiagong
+
+user = "guanli"
+time = time.strftime("%Y %m %d %H %M %S",time.localtime())
+
+@chuancan(user,time)
+def yuan(name,age):
+    print(name)
+    print(age)
+
+yuan("liucheng",21)
+# shenfen:guanli,shijian:2026 12 02 12 54 33
+# liucheng
+# 21
+```
+
+
+
+
+
+
+
+
+
+**小练习：**（为下列函数增加装饰器，使其结果加 100）
+
+```py
+def shuchu(number):
+    return int(number)
+
+def jiagong(jia):
+    def zhongjian(func):
+        def wrapper(*args, **kwargs):
+            abc = func(*args, **kwargs)
+            return abc + jia
+        return wrapper
+    return zhongjian
+
+jia = 100
+shuchu = jiagong(jia)(shuchu)
+print(shuchu("200"))
+```
+
+
+
+
+
+### 类装饰器
+
+
+
+#### 无参类装饰器
+
+
+
+```py
+class Jiagong:
+    def __init__(self, func):
+        self.func = func
+
+    def __call__(self, *args, **kwargs): # 让对象能够像函数一样，使用括号()进行调用，当你用duixiang()，这时候就会执行这个函数
+        print("增加功能前")
+
+        result = self.func(*args, **kwargs) # 你好张三
+
+        print("增加功能后")
+        return result # 执行完毕
+
+
+def hanshu(name):
+    print("你好", name)
+    return "执行完毕"
+
+
+# 创建对象，将原函数传进去
+hanshu = Jiagong(hanshu)
+
+# 调用对象
+result = hanshu("张三")
+print(result)
+
+# 增加功能前
+# 你好 张三
+# 增加功能后
+# 执行完毕
+```
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#### 有参类装饰器
 
 
 
