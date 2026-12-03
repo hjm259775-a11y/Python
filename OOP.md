@@ -1140,8 +1140,6 @@ print(shuchu("200"))
 
 #### 无参类装饰器
 
-
-
 ```py
 class Jiagong:
     def __init__(self, func):
@@ -1175,22 +1173,61 @@ print(result)
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #### 有参类装饰器
 
+```py
+class lei:
+    def __init__(self,user,time):
+        self.user = user
+        self.time = time
+
+    def __call__(self,func):
+        def jiagong(*args,**kwargs):
+            print(f"{self.user} {self.time}")
+            func(*args,**kwargs)
+        return jiagong
+
+import time
+user = "guanli"
+time = time.strftime("%Y-%m-%d %H:%M:%S",time.localtime())
+
+@lei(user,time)
+def hanshu(name):
+    print(name)
+
+hanshu("liucheng")
+```
+
+
+
+
+
+## 正则
+
+**正则表达式是对字符串提取的一套规则**，我们把这个规则用正则里面的特定语法表达出来，去匹配满足这个规则的字符串。
+
+
+
+**`re`模块提供了正则表达式的功能**，常用的有方法(match、search、findal都可以用于匹配字符串
+
+| 方法    | 说明                                                         |
+| ------- | ------------------------------------------------------------ |
+| match   | 尝试在字符串的开头应用模式 ，返回Match对象，如果未找到匹配项则为None |
+| search  | 扫描字符串，查找与模式匹配的字符串，返回Match对象，如果未找到匹配项则为None。 |
+| findall | 返回字符串中所有匹配项的列表，re.S参数表示将有换行的字符串作为整体匹配 |
+| sub     | 查找字符串中所有相匹配的数据进行替换，sub("需要替换数据","替换数据","字符串") |
+| split   | 根据正则对字符串分割，返回列表                               |
+
+
+
+本质上就是一个字符串
+
+字符串中有固定的规则，可以用字符匹配验证这个规则
+
+
+
+```
+```
 
 
 
@@ -1204,4 +1241,19 @@ print(result)
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ 
 
